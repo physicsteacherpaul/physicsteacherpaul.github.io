@@ -1,0 +1,1353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fa">
+  <title>Minkowski Spacetime</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #202734;
+      background: #f7f8fa;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --muted: #788292;
+      --line: #e3e7ed;
+      --blue: #2878c7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 280px;
+      margin: 0;
+      padding: 18px;
+      background: #f7f8fa;
+    }
+
+    .app {
+      width: min(100%, 880px);
+      margin: 0 auto;
+    }
+
+    .topline {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(18px, 3vw, 23px);
+      font-weight: 650;
+      letter-spacing: -0.035em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .reset {
+      flex: 0 0 auto;
+      border: 1px solid #dfe4eb;
+      border-radius: 7px;
+      padding: 7px 11px;
+      background: #fff;
+      color: #354052;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .reset:hover { border-color: #aeb9c8; }
+    .reset:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #7db6e8; outline-offset: 2px; }
+
+    .readouts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .readout {
+      min-width: 90px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 6px 10px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .readout output {
+      margin-left: 5px;
+      color: #202734;
+      font-variant-numeric: tabular-nums;
+      font-weight: 650;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(180px, 0.9fr);
+      align-items: center;
+      gap: 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 10px 12px;
+      background: #fff;
+    }
+
+    .slider-control {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 9px;
+      color: #4a5565;
+      font-size: 12px;
+    }
+
+    .slider-control output {
+      width: 36px;
+      color: #202734;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .scenario-control {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 9px;
+      color: #4a5565;
+      font-size: 12px;
+    }
+
+    .scenario-control select {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid #dfe4eb;
+      border-radius: 6px;
+      padding: 6px 8px;
+      background: #fff;
+      color: #354052;
+      font: inherit;
+      font-size: 11px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      min-width: 55px;
+      margin: 0;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .layers {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      padding: 10px 2px 9px;
+      color: #4a5565;
+      font-size: 11px;
+    }
+
+    .layers label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    input[type="checkbox"] {
+      width: 13px;
+      height: 13px;
+      margin: 0;
+      accent-color: var(--blue);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px 14px;
+      align-items: center;
+      color: #697485;
+      font-size: 10px;
+    }
+
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .swatch { display: inline-block; width: 17px; height: 0; border-top: 2px solid; }
+    .swatch.xprime { border-color: var(--blue); }
+    .swatch.tprime { border-color: var(--blue); }
+    .swatch.cone { border-color: #fcf6e5; border-top-width: 3px; }
+    .swatch.time { border-color: #aebbb7; }
+    .swatch.space { border-color: #c0b9ad; }
+    .swatch.dots { width: 6px; height: 6px; border: 0; border-radius: 50%; background: #354b68; }
+    .swatch.event { width: 8px; height: 8px; border: 0; border-radius: 50%; background: #d45d42; }
+    .swatch.event-ghost { width: 9px; height: 9px; border: 1.5px dashed #198f94; border-radius: 50%; }
+    .swatch.s-worldline { border-color: #9f4054; }
+    .swatch.object-worldline { border-color: #657489; border-top-style: dashed; }
+    .swatch.boosted-worldline { border-color: #d45d42; border-top-style: dashed; }
+    .swatch.t-parallel-lines { border-color: #1d5c94; border-top-style: dashed; }
+    .swatch.x-parallel-lines { border-color: #77a7d5; border-top-style: dashed; }
+
+    .plot {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 2px 10px rgb(30 45 65 / 3%);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: clamp(380px, 70vh, 650px);
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .note {
+      margin: 7px 2px 0;
+      color: #8a93a0;
+      font-size: 10px;
+    }
+
+    .note p { margin: 0 0 7px; }
+
+    @media (max-width: 560px) {
+      body { padding: 12px; }
+      .topline { margin-bottom: 9px; }
+      .controls { grid-template-columns: 1fr; gap: 10px; padding: 10px; }
+      .reset { justify-self: start; }
+      canvas { height: min(43vh, 390px); min-height: 285px; }
+    }
+
+    @media (max-width: 360px) {
+      .layers { gap: 8px 10px; }
+      .legend { gap: 7px 10px; }
+      .subtitle { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topline">
+      <div>
+        <h1>Minkowski spacetime</h1>
+        <p class="subtitle">Lorentz-boosted frames · c = 1</p>
+      </div>
+      <button class="reset" id="reset" type="button">Reset</button>
+    </header>
+
+    <section class="readouts" aria-label="Relativity readouts">
+      <div class="readout">Lorentz factor γᵥ <output id="gammaValue" aria-live="polite">—</output></div>
+      <div class="readout">Point in S <output id="eventSValue" aria-live="polite">—</output></div>
+      <div class="readout">Point in S′ <output id="eventPrimeValue" aria-live="polite">—</output></div>
+    </section>
+
+    <section class="controls" aria-label="Frame velocities">
+      <label class="slider-control" for="u">
+        <span>Frame u</span>
+        <input id="u" type="range" min="-0.95" max="0.95" step="0.01" value="0.50">
+        <output id="uValue" for="u">0.50</output>
+      </label>
+      <label class="slider-control" for="v">
+        <span>Frame v</span>
+        <input id="v" type="range" min="-0.95" max="0.95" step="0.01" value="0">
+        <output id="vValue" for="v">0.00</output>
+      </label>
+      <label class="scenario-control" for="scenario">
+        <span>Events</span>
+        <select id="scenario">
+          <option value="one">One event</option>
+          <option value="same-time">Same time</option>
+          <option value="same-place">Same place</option>
+          <option value="four-events">Four events</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="layers" aria-label="Diagram layers">
+      <label><input id="showAxes" type="checkbox" checked> Primed axes</label>
+      <label><input id="showBackground" type="checkbox" checked> Background</label>
+      <label><input id="showDots" type="checkbox" checked> World dots</label>
+      <label><input id="showObjectLines" type="checkbox" checked> Object lines</label>
+      <label><input id="showSPrimeParallels" type="checkbox"> S′ parallels</label>
+      <label><input id="snapTo" type="checkbox"> Snap to</label>
+      <label><input id="showEventGhosts" type="checkbox" checked> Event ghosts</label>
+    </section>
+
+    <div class="plot">
+      <canvas id="diagram" aria-label="Minkowski spacetime diagram. Drag the red P, Q, R, or S events in S-prime coordinates, or drag the teal event ghosts in S coordinates. In Four events, R moves horizontally and S adjusts Q and R. Drag along either S-prime parallel guide to move that guide independently, the primed axes to set u, or either red S axis to set v.">
+        A spacetime diagram showing unprimed and Lorentz-boosted axes.
+      </canvas>
+    </div>
+
+    <footer class="note">
+      <p>“Same time” and “Same place” use the black-grid x,t coordinates, independent of u and v. “Four events” adds an R/S pair to the right of P/Q. Red dashed boosted lines are controlled by Object lines; the black-grid ghost object lines show only when both Object lines and Event ghosts are enabled. Background toggles the timelike tint and invariant hyperbolas; solid yellow light-cone lines remain visible. Drag the red P/Q/R/S events in S′ coordinates or the teal ghosts in S coordinates. P moves the arrangement, Q adjusts the pair separation, R moves horizontally, and S adjusts Q’s time and R’s position. S′ parallels start crossing at P; drag along either guide to move only that guide. Their positions follow the S′ boost as v changes. Drag either primed axis to change u. Snap to rounds dragged points to grid intersections and snaps v to u or 0 when within 0.025.</p>
+      <div class="legend" aria-label="Diagram legend">
+        <span class="legend-item"><i class="swatch xprime"></i>x′ axis</span>
+        <span class="legend-item"><i class="swatch tprime"></i>t′ axis</span>
+        <span class="legend-item"><i class="swatch cone"></i>light cone</span>
+        <span class="legend-item"><i class="swatch time"></i>t² − x² = k</span>
+        <span class="legend-item"><i class="swatch space"></i>x² − t² = k</span>
+        <span class="legend-item"><i class="swatch dots"></i>S′ axes / events</span>
+        <span class="legend-item"><i class="swatch s-worldline"></i>S axes / events</span>
+        <span class="legend-item"><i class="swatch event"></i>boosted events</span>
+        <span class="legend-item"><i class="swatch event-ghost"></i>draggable event ghosts</span>
+        <span class="legend-item"><i class="swatch object-worldline"></i>black-grid ghost worldline</span>
+        <span class="legend-item"><i class="swatch boosted-worldline"></i>boosted object line</span>
+        <span class="legend-item"><i class="swatch t-parallel-lines"></i>t′-parallel guide</span>
+        <span class="legend-item"><i class="swatch x-parallel-lines"></i>x′-parallel guide</span>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    "use strict";
+
+    const canvas = document.getElementById("diagram");
+    const context = canvas.getContext("2d");
+    const uSlider = document.getElementById("u");
+    const vSlider = document.getElementById("v");
+    const uValue = document.getElementById("uValue");
+    const vValue = document.getElementById("vValue");
+    const gammaValue = document.getElementById("gammaValue");
+    const eventSValue = document.getElementById("eventSValue");
+    const eventPrimeValue = document.getElementById("eventPrimeValue");
+    const resetButton = document.getElementById("reset");
+    const axisToggle = document.getElementById("showAxes");
+    const backgroundToggle = document.getElementById("showBackground");
+    const dotsToggle = document.getElementById("showDots");
+    const objectLineToggle = document.getElementById("showObjectLines");
+    const sPrimeParallelsToggle = document.getElementById("showSPrimeParallels");
+    const snapToToggle = document.getElementById("snapTo");
+    const eventGhostToggle = document.getElementById("showEventGhosts");
+    const scenarioSelect = document.getElementById("scenario");
+    const INITIAL_U = 0.50;
+    const INITIAL_V = 0;
+    const SPEED_LIMIT = 1 - 1e-4;
+    const FRAME_SPEED_LIMIT = 0.95;
+    const GRID_LIMIT = 10;
+    const DEFAULT_EVENT_SEPARATION = 2;
+    const SECOND_PAIR_X_OFFSET = DEFAULT_EVENT_SEPARATION;
+    const VELOCITY_SNAP_TOLERANCE = 0.025;
+    const initialEvent = { x: 1, t: 5 };
+    let tPrimeParallelOriginOverrideInS = null;
+    let xPrimeParallelOriginOverrideInS = null;
+    let secondEventInS = null;
+    let eventSeparation = DEFAULT_EVENT_SEPARATION;
+    let secondPairXOffset = SECOND_PAIR_X_OFFSET;
+    let activeDrag = null;
+    let activeDragOffset = null;
+
+    function relativeVelocity(u, v) {
+      const rawBeta = (u - v) / (1 - u * v);
+      return Math.max(-SPEED_LIMIT, Math.min(SPEED_LIMIT, rawBeta));
+    }
+
+    function lorentzGamma(beta) {
+      return 1 / Math.sqrt(1 - beta * beta);
+    }
+
+    function inverseBoost(xPrime, tPrime, beta, gamma) {
+      return {
+        x: gamma * (xPrime + beta * tPrime),
+        t: gamma * (tPrime + beta * xPrime)
+      };
+    }
+
+    function forwardBoost(x, t, beta, gamma) {
+      return {
+        xPrime: gamma * (x - beta * t),
+        tPrime: gamma * (t - beta * x)
+      };
+    }
+
+    function transformedParallelOrigin(eventS, axis, v, gammaV) {
+      const originInS = axis === "t-prime"
+        ? tPrimeParallelOriginOverrideInS ?? eventS
+        : xPrimeParallelOriginOverrideInS ?? eventS;
+      return forwardBoost(originInS.x, originInS.t, v, gammaV);
+    }
+
+    function secondEventForScenario(scenario, startEvent, separation) {
+      if (scenario === "same-time") {
+        return { x: startEvent.x + separation, t: startEvent.t };
+      }
+      if (scenario === "same-place" || scenario === "four-events") {
+        return { x: startEvent.x, t: startEvent.t + separation };
+      }
+      return null;
+    }
+
+    function secondEventFromGhostDrag(scenario, pointS, startEvent) {
+      if (scenario === "same-time") {
+        return {
+          event: { x: pointS.x, t: startEvent.t },
+          separation: pointS.x - startEvent.x
+        };
+      }
+      return {
+        event: { x: startEvent.x, t: pointS.t },
+        separation: pointS.t - startEvent.t
+      };
+    }
+
+    function ghostDragTargets() {
+      if (!eventGhostToggle.checked) return [];
+      const targets = [{ id: "ghost", position: initialEvent }];
+      if (!secondEventInS || scenarioSelect.value === "one") return targets;
+
+      targets.push({ id: "second-ghost", position: secondEventInS });
+      if (scenarioSelect.value === "four-events") {
+        const eventR = {
+          x: initialEvent.x + secondPairXOffset,
+          t: initialEvent.t
+        };
+        targets.push(
+          { id: "r-ghost", position: eventR },
+          { id: "s-ghost", position: { x: eventR.x, t: secondEventInS.t } }
+        );
+      }
+      return targets;
+    }
+
+    function closestGhostDragTarget(pointerX, pointerY, map) {
+      let closest = null;
+      for (const target of ghostDragTargets()) {
+        const distance = Math.hypot(
+          map.x(target.position.x) - pointerX,
+          map.y(target.position.t) - pointerY
+        );
+        if (!closest || distance < closest.distance) {
+          closest = { id: target.id, distance };
+        }
+      }
+      return closest;
+    }
+
+    function closestBoostedEventTarget(events, pointerX, pointerY, map) {
+      let closest = null;
+      for (const event of events) {
+        const plottedX = clampToGrid(event.prime.xPrime);
+        const plottedT = clampToGrid(event.prime.tPrime);
+        const distance = Math.hypot(
+          map.x(plottedX) - pointerX,
+          map.y(plottedT) - pointerY
+        );
+        if (!closest || distance < closest.distance) {
+          closest = { id: `prime-event-${event.label.toLowerCase()}`, distance };
+        }
+      }
+      return closest;
+    }
+
+    function scenarioEvents(scenario, startEvent, secondEvent, v, gammaV) {
+      const createEvent = (position, label) => {
+        const s = { ...position };
+        return { s, prime: forwardBoost(s.x, s.t, v, gammaV), label };
+      };
+      const events = [createEvent(startEvent, "P")];
+      if (scenario === "one" || !secondEvent) return events;
+
+      events.push(createEvent(secondEvent, "Q"));
+      if (scenario === "four-events") {
+        const timeSeparation = secondEvent.t - startEvent.t;
+        const eventR = {
+          x: startEvent.x + secondPairXOffset,
+          t: startEvent.t
+        };
+        const eventS = {
+          x: eventR.x,
+          t: eventR.t + timeSeparation
+        };
+        events.push(createEvent(eventR, "R"), createEvent(eventS, "S"));
+      }
+      return events;
+    }
+
+    function currentScenarioEvents(v, gammaV) {
+      return scenarioEvents(scenarioSelect.value, initialEvent, secondEventInS, v, gammaV);
+    }
+
+    function coordinateMap(width, height) {
+      const scale = Math.min((width - 40) / (2 * GRID_LIMIT), (height - 40) / (2 * GRID_LIMIT));
+      return {
+        scale,
+        x: (x) => width / 2 + x * scale,
+        y: (t) => height / 2 - t * scale
+      };
+    }
+
+    function clampToGrid(value) {
+      return Math.max(-GRID_LIMIT, Math.min(GRID_LIMIT, value));
+    }
+
+    function spacetimeAtPixel(pixelX, pixelY, width, height, map) {
+      return {
+        x: clampToGrid((pixelX - width / 2) / map.scale),
+        t: clampToGrid((height / 2 - pixelY) / map.scale)
+      };
+    }
+
+    function distanceToTPrimeAxis(point, beta, map) {
+      return Math.abs(point.x - beta * point.t) / Math.sqrt(1 + beta * beta) * map.scale;
+    }
+
+    function distanceToSWorldline(point, v, map) {
+      return Math.abs(point.x + v * point.t) / Math.sqrt(1 + v * v) * map.scale;
+    }
+
+    function distanceToSSpatialAxis(point, v, map) {
+      return Math.abs(point.t + v * point.x) / Math.sqrt(1 + v * v) * map.scale;
+    }
+
+    function distanceToXPrimeAxis(point, beta, map) {
+      return Math.abs(point.t - beta * point.x) / Math.sqrt(1 + beta * beta) * map.scale;
+    }
+
+    function frameVelocityForRelative(beta, v) {
+      const boundedBeta = Math.max(-SPEED_LIMIT, Math.min(SPEED_LIMIT, beta));
+      const u = (boundedBeta + v) / (1 + boundedBeta * v);
+      return Math.max(-FRAME_SPEED_LIMIT, Math.min(FRAME_SPEED_LIMIT, u));
+    }
+
+    function drawGrid(map) {
+      context.lineWidth = 1;
+      context.strokeStyle = "#edf0f4";
+      context.beginPath();
+      for (let value = -GRID_LIMIT; value <= GRID_LIMIT; value += 1) {
+        context.moveTo(map.x(value), map.y(-GRID_LIMIT));
+        context.lineTo(map.x(value), map.y(GRID_LIMIT));
+        context.moveTo(map.x(-GRID_LIMIT), map.y(value));
+        context.lineTo(map.x(GRID_LIMIT), map.y(value));
+      }
+      context.stroke();
+
+      context.fillStyle = "#8b95a3";
+      context.font = "10px system-ui, sans-serif";
+      context.textAlign = "center";
+      context.textBaseline = "top";
+      for (let value = -GRID_LIMIT; value <= GRID_LIMIT; value += 2) {
+        if (value !== 0) context.fillText(String(value), map.x(value), map.y(0) + 7);
+      }
+      context.textAlign = "right";
+      context.textBaseline = "middle";
+      for (let value = -GRID_LIMIT; value <= GRID_LIMIT; value += 2) {
+        if (value !== 0) context.fillText(String(value), map.x(0) - 7, map.y(value));
+      }
+      context.textAlign = "left";
+      context.textBaseline = "alphabetic";
+    }
+
+    function drawLine(x1, t1, x2, t2, map, color, width, dash) {
+      context.beginPath();
+      context.setLineDash(dash || []);
+      context.strokeStyle = color;
+      context.lineWidth = width;
+      context.moveTo(map.x(x1), map.y(t1));
+      context.lineTo(map.x(x2), map.y(t2));
+      context.stroke();
+      context.setLineDash([]);
+    }
+
+    function invariantArcPoints(startEvent, boostedEvent) {
+      const interval = startEvent.t * startEvent.t - startEvent.x * startEvent.x;
+      if (Math.abs(interval) < 1e-9) return [startEvent, boostedEvent];
+
+      const timelike = interval > 0;
+      const radius = Math.sqrt(Math.abs(interval));
+      const startParameter = timelike
+        ? Math.asinh(startEvent.x / radius)
+        : Math.asinh(startEvent.t / radius);
+      const endParameter = timelike
+        ? Math.asinh(boostedEvent.x / radius)
+        : Math.asinh(boostedEvent.t / radius);
+      const segments = Math.max(8, Math.ceil(Math.abs(endParameter - startParameter) * 20));
+      const branch = Math.sign(timelike ? startEvent.t : startEvent.x) || 1;
+
+      return Array.from({ length: segments + 1 }, (_, index) => {
+        if (index === 0) return startEvent;
+        if (index === segments) return boostedEvent;
+        const parameter = startParameter + (endParameter - startParameter) * index / segments;
+        return timelike
+          ? { x: radius * Math.sinh(parameter), t: branch * radius * Math.cosh(parameter) }
+          : { x: branch * radius * Math.cosh(parameter), t: radius * Math.sinh(parameter) };
+      });
+    }
+
+    function drawInvariantConnector(map, startEvent, boostedEvent) {
+      const points = invariantArcPoints(startEvent, boostedEvent);
+      context.beginPath();
+      context.setLineDash([3, 4]);
+      context.strokeStyle = "#198f94";
+      context.lineWidth = 1.2;
+      context.moveTo(map.x(points[0].x), map.y(points[0].t));
+      for (let index = 1; index < points.length; index += 1) {
+        context.lineTo(map.x(points[index].x), map.y(points[index].t));
+      }
+      context.stroke();
+      context.setLineDash([]);
+    }
+
+    function drawArrow(x1, t1, x2, t2, map, color) {
+      drawLine(x1, t1, x2, t2, map, color, 1.8);
+      const endX = map.x(x2);
+      const endY = map.y(t2);
+      const angle = Math.atan2(map.y(t2) - map.y(t1), map.x(x2) - map.x(x1));
+      context.beginPath();
+      context.moveTo(endX, endY);
+      context.lineTo(endX - 7 * Math.cos(angle - Math.PI / 6), endY - 7 * Math.sin(angle - Math.PI / 6));
+      context.lineTo(endX - 7 * Math.cos(angle + Math.PI / 6), endY - 7 * Math.sin(angle + Math.PI / 6));
+      context.closePath();
+      context.fillStyle = color;
+      context.fill();
+    }
+
+    function drawLightCones(map) {
+      drawLine(-GRID_LIMIT, -GRID_LIMIT, GRID_LIMIT, GRID_LIMIT, map, "#fcf6e5", 2.8);
+      drawLine(-GRID_LIMIT, GRID_LIMIT, GRID_LIMIT, -GRID_LIMIT, map, "#fcf6e5", 2.8);
+    }
+
+    function drawTimelikeTint(map) {
+      context.beginPath();
+      context.moveTo(map.x(0), map.y(0));
+      context.lineTo(map.x(-GRID_LIMIT), map.y(GRID_LIMIT));
+      context.lineTo(map.x(GRID_LIMIT), map.y(GRID_LIMIT));
+      context.closePath();
+      context.moveTo(map.x(0), map.y(0));
+      context.lineTo(map.x(GRID_LIMIT), map.y(-GRID_LIMIT));
+      context.lineTo(map.x(-GRID_LIMIT), map.y(-GRID_LIMIT));
+      context.closePath();
+      context.fillStyle = "rgba(234, 201, 95, 0.16)";
+      context.fill();
+    }
+
+    function drawHyperbolas(map) {
+      const levels = [4, 16, 36];
+      context.lineWidth = 1;
+
+      for (const k of levels) {
+        for (const sign of [-1, 1]) {
+          context.beginPath();
+          let drawing = false;
+          for (let x = -GRID_LIMIT; x <= GRID_LIMIT; x += 0.04) {
+            const tMagnitude = Math.sqrt(x * x + k);
+            const t = sign * tMagnitude;
+            if (tMagnitude <= GRID_LIMIT) {
+              const px = map.x(x);
+              const py = map.y(t);
+              if (!drawing) context.moveTo(px, py);
+              else context.lineTo(px, py);
+              drawing = true;
+            } else {
+              drawing = false;
+            }
+          }
+          context.strokeStyle = "#aebbb7";
+          context.stroke();
+        }
+
+        for (const sign of [-1, 1]) {
+          context.beginPath();
+          let drawing = false;
+          for (let t = -GRID_LIMIT; t <= GRID_LIMIT; t += 0.04) {
+            const xMagnitude = Math.sqrt(t * t + k);
+            if (xMagnitude <= GRID_LIMIT) {
+              const x = sign * xMagnitude;
+              const px = map.x(x);
+              const py = map.y(t);
+              if (!drawing) context.moveTo(px, py);
+              else context.lineTo(px, py);
+              drawing = true;
+            } else {
+              drawing = false;
+            }
+          }
+          context.strokeStyle = "#c0b9ad";
+          context.stroke();
+        }
+      }
+    }
+
+    function drawPrimedAxes(map, beta) {
+      const xPrimeColor = "#77a7d5";
+      const tPrimeColor = "#1d5c94";
+      drawArrow(-GRID_LIMIT, beta * -GRID_LIMIT, GRID_LIMIT, beta * GRID_LIMIT, map, xPrimeColor);
+      drawArrow(beta * -GRID_LIMIT, -GRID_LIMIT, beta * GRID_LIMIT, GRID_LIMIT, map, tPrimeColor);
+
+      context.font = "italic 12px Georgia, serif";
+      context.fillStyle = xPrimeColor;
+      context.fillText("x′", map.x(8.7), map.y(beta * 8.7) + 15);
+      context.fillStyle = tPrimeColor;
+      context.fillText("t′", map.x(beta * 8.7) + 8, map.y(8.7));
+    }
+
+    function drawWorldDots(map, beta, gamma) {
+      const events = [];
+      for (let length = 0; length <= 10; length += 1) {
+        events.push({ ...inverseBoost(length, 0, beta, gamma), color: "#2878c7", label: length });
+        if (length !== 0) {
+          events.push({ ...inverseBoost(0, length, beta, gamma), color: "#2878c7", label: length });
+        }
+      }
+
+      for (const event of events) {
+        context.beginPath();
+        context.arc(map.x(event.x), map.y(event.t), event.label === 0 ? 3.5 : 2.8, 0, 2 * Math.PI);
+        context.fillStyle = event.color;
+        context.fill();
+        if (event.label !== 0 && event.label % 2 === 0) {
+          context.font = "9px system-ui, sans-serif";
+          context.fillStyle = event.color;
+          context.fillText(String(event.label), map.x(event.x) + 4, map.y(event.t) - 4);
+        }
+      }
+    }
+
+    function drawSWorldline(map, v, gammaV, showDots) {
+      const start = forwardBoost(0, -GRID_LIMIT, v, gammaV);
+      const end = forwardBoost(0, GRID_LIMIT, v, gammaV);
+      const color = "#9f4054";
+      drawLine(start.xPrime, start.tPrime, end.xPrime, end.tPrime, map, color, 1.5);
+
+      if (showDots) {
+        for (let time = -GRID_LIMIT; time <= GRID_LIMIT; time += 1) {
+          const event = forwardBoost(0, time, v, gammaV);
+          context.beginPath();
+          context.arc(map.x(event.xPrime), map.y(event.tPrime), 2.4, 0, 2 * Math.PI);
+          context.fillStyle = color;
+          context.fill();
+        }
+      }
+
+      const labelEvent = forwardBoost(0, GRID_LIMIT / gammaV, v, gammaV);
+      context.font = "italic 12px Georgia, serif";
+      context.fillStyle = color;
+      context.fillText("t", map.x(labelEvent.xPrime) + 8, map.y(labelEvent.tPrime) + 12);
+    }
+
+    function drawSSpatialAxis(map, v, gammaV, showDots) {
+      const start = forwardBoost(-GRID_LIMIT, 0, v, gammaV);
+      const end = forwardBoost(GRID_LIMIT, 0, v, gammaV);
+      const color = "#d28f9b";
+      drawLine(start.xPrime, start.tPrime, end.xPrime, end.tPrime, map, color, 1.5);
+
+      if (showDots) {
+        for (let position = -GRID_LIMIT; position <= GRID_LIMIT; position += 1) {
+          const event = forwardBoost(position, 0, v, gammaV);
+          context.beginPath();
+          context.arc(map.x(event.xPrime), map.y(event.tPrime), 2.4, 0, 2 * Math.PI);
+          context.fillStyle = color;
+          context.fill();
+        }
+      }
+
+      const labelEvent = forwardBoost(GRID_LIMIT / gammaV, 0, v, gammaV);
+      context.font = "italic 12px Georgia, serif";
+      context.fillStyle = "#a85f6e";
+      context.fillText("x", map.x(labelEvent.xPrime) + 8, map.y(labelEvent.tPrime) - 8);
+    }
+
+    function clipLineToGrid(origin, direction) {
+      let minParameter = -Infinity;
+      let maxParameter = Infinity;
+
+      for (const [coordinate, component] of [
+        [origin.x, direction.x],
+        [origin.t, direction.t]
+      ]) {
+        if (Math.abs(component) < 1e-10) {
+          if (coordinate < -GRID_LIMIT || coordinate > GRID_LIMIT) return null;
+          continue;
+        }
+        const first = (-GRID_LIMIT - coordinate) / component;
+        const second = (GRID_LIMIT - coordinate) / component;
+        minParameter = Math.max(minParameter, Math.min(first, second));
+        maxParameter = Math.min(maxParameter, Math.max(first, second));
+      }
+
+      if (minParameter > maxParameter) return null;
+      return {
+        start: {
+          x: origin.x + minParameter * direction.x,
+          t: origin.t + minParameter * direction.t
+        },
+        end: {
+          x: origin.x + maxParameter * direction.x,
+          t: origin.t + maxParameter * direction.t
+        },
+        minParameter,
+        maxParameter
+      };
+    }
+
+    function drawObjectWorldline(map, eventA, eventB, showDots) {
+      const origin = { ...eventA.s };
+      const direction = {
+        x: eventB.s.x - origin.x,
+        t: eventB.s.t - origin.t
+      };
+      const hasPqSeparation = Math.hypot(direction.x, direction.t) > 1e-9;
+      if (!hasPqSeparation) {
+        direction.x = 0;
+        direction.t = 1;
+      }
+
+      const segment = clipLineToGrid(origin, direction);
+      if (!segment) return;
+      drawLine(
+        segment.start.x,
+        segment.start.t,
+        segment.end.x,
+        segment.end.t,
+        map,
+        "#657489",
+        1.2,
+        [5, 4]
+      );
+
+      const pointSpacing = Math.hypot(direction.x, direction.t) * map.scale;
+      if (!showDots || !hasPqSeparation || pointSpacing < 4) return;
+      for (
+        let step = Math.ceil(segment.minParameter);
+        step <= Math.floor(segment.maxParameter);
+        step += 1
+      ) {
+        if (step === 0 || step === 1) continue;
+        const x = origin.x + step * direction.x;
+        const t = origin.t + step * direction.t;
+        context.beginPath();
+        context.arc(map.x(x), map.y(t), 2.6, 0, 2 * Math.PI);
+        context.fillStyle = "#657489";
+        context.fill();
+      }
+
+    }
+
+    function drawBoostedWorldline(map, eventA, eventB, v, gammaV) {
+      const origin = {
+        x: eventA.prime.xPrime,
+        t: eventA.prime.tPrime
+      };
+      const direction = {
+        x: eventB.prime.xPrime - origin.x,
+        t: eventB.prime.tPrime - origin.t
+      };
+      if (Math.hypot(direction.x, direction.t) < 1e-9) {
+        const boostedRestDirection = forwardBoost(0, 1, v, gammaV);
+        direction.x = boostedRestDirection.xPrime;
+        direction.t = boostedRestDirection.tPrime;
+      }
+
+      const segment = clipLineToGrid(origin, direction);
+      if (!segment) return;
+      drawLine(
+        segment.start.x,
+        segment.start.t,
+        segment.end.x,
+        segment.end.t,
+        map,
+        "#d45d42",
+        2,
+        [6, 4]
+      );
+    }
+
+    function drawParallelGuide(map, event, direction, color) {
+      const origin = {
+        x: event.prime.xPrime,
+        t: event.prime.tPrime
+      };
+      const segment = clipLineToGrid(origin, direction);
+      if (!segment) return;
+      drawLine(
+        segment.start.x,
+        segment.start.t,
+        segment.end.x,
+        segment.end.t,
+        map,
+        color,
+        1.5,
+        [4, 4]
+      );
+    }
+
+    function drawUnprimedAxes(map) {
+      drawArrow(-GRID_LIMIT, 0, GRID_LIMIT, 0, map, "#9aa4b1");
+      drawArrow(0, -GRID_LIMIT, 0, GRID_LIMIT, map, "#303a49");
+    }
+
+    function drawEventPoint(map, event, color = "#d45d42", label = "P") {
+      const plotted = {
+        x: clampToGrid(event.x),
+        t: clampToGrid(event.t)
+      };
+      const x = map.x(plotted.x);
+      const y = map.y(plotted.t);
+      const isOffScale = Math.abs(event.x) > GRID_LIMIT || Math.abs(event.t) > GRID_LIMIT;
+      let labelX = x + 9;
+      let labelY = y - 8;
+      let alignment = "left";
+      if (Math.abs(event.x) > GRID_LIMIT) {
+        label = event.x > 0 ? `${label} →` : `← ${label}`;
+        labelX = event.x > 0 ? x - 9 : x + 9;
+        alignment = event.x > 0 ? "right" : "left";
+      } else if (isOffScale) {
+        label = event.t > 0 ? `${label} ↑` : `${label} ↓`;
+        labelY = event.t > 0 ? y + 14 : y - 8;
+      }
+
+      context.beginPath();
+      context.arc(x, y, 7, 0, 2 * Math.PI);
+      context.fillStyle = "#fff";
+      context.fill();
+      context.lineWidth = 2;
+      context.strokeStyle = color;
+      context.stroke();
+      context.beginPath();
+      context.arc(x, y, 4, 0, 2 * Math.PI);
+      context.fillStyle = color;
+      context.fill();
+      context.font = "600 11px system-ui, sans-serif";
+      context.fillStyle = color;
+      context.textAlign = alignment;
+      context.fillText(label, labelX, labelY);
+      context.textAlign = "left";
+    }
+
+    function drawEventGhost(map, startEvent, boostedEvent, label = "P₀") {
+      const x = map.x(startEvent.x);
+      const y = map.y(startEvent.t);
+      drawInvariantConnector(map, startEvent, boostedEvent);
+      context.beginPath();
+      context.arc(x, y, 7, 0, 2 * Math.PI);
+      context.fillStyle = "rgba(25, 143, 148, 0.12)";
+      context.fill();
+      context.setLineDash([3, 2]);
+      context.lineWidth = 1.8;
+      context.strokeStyle = "#198f94";
+      context.stroke();
+      context.setLineDash([]);
+
+      context.font = "600 11px system-ui, sans-serif";
+      context.fillStyle = "#11777b";
+      context.fillText(label, x + 9, y - 8);
+    }
+
+    function formatCoordinate(value) {
+      const rounded = Math.abs(value) < 0.005 ? 0 : value;
+      return rounded.toFixed(2).replace("-", "−");
+    }
+
+    function render() {
+      const bounds = canvas.getBoundingClientRect();
+      const pixelRatio = window.devicePixelRatio || 1;
+      const width = Math.max(1, Math.round(bounds.width * pixelRatio));
+      const height = Math.max(1, Math.round(bounds.height * pixelRatio));
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      const viewWidth = bounds.width;
+      const viewHeight = bounds.height;
+      context.clearRect(0, 0, viewWidth, viewHeight);
+
+      const u = Number(uSlider.value);
+      const v = Number(vSlider.value);
+      const beta = relativeVelocity(u, v);
+      const gammaRelative = lorentzGamma(beta);
+      const gammaV = lorentzGamma(v);
+      const events = currentScenarioEvents(v, gammaV);
+      const firstEvent = events[0];
+      const boostedEvent = { x: firstEvent.prime.xPrime, t: firstEvent.prime.tPrime };
+      const map = coordinateMap(viewWidth, viewHeight);
+
+      uValue.textContent = u.toFixed(2).replace("-", "−");
+      vValue.textContent = v.toFixed(2).replace("-", "−");
+      gammaValue.textContent = gammaV.toFixed(3);
+      eventSValue.textContent = `x ${formatCoordinate(firstEvent.s.x)}, t ${formatCoordinate(firstEvent.s.t)}`;
+      eventPrimeValue.textContent = `x′ ${formatCoordinate(boostedEvent.x)}, t′ ${formatCoordinate(boostedEvent.t)}`;
+
+      if (backgroundToggle.checked) drawTimelikeTint(map);
+      drawGrid(map);
+      drawLightCones(map);
+      if (backgroundToggle.checked) {
+        drawHyperbolas(map);
+      }
+      if (axisToggle.checked) drawPrimedAxes(map, beta);
+      if (dotsToggle.checked) drawWorldDots(map, beta, gammaRelative);
+      drawUnprimedAxes(map);
+      drawSWorldline(map, v, gammaV, dotsToggle.checked);
+      drawSSpatialAxis(map, v, gammaV, dotsToggle.checked);
+      if (sPrimeParallelsToggle.checked) {
+        const tPrimeOrigin = transformedParallelOrigin(events[0].s, "t-prime", v, gammaV);
+        const xPrimeOrigin = transformedParallelOrigin(events[0].s, "x-prime", v, gammaV);
+        drawParallelGuide(map, { prime: tPrimeOrigin }, { x: beta, t: 1 }, "#1d5c94");
+        drawParallelGuide(map, { prime: xPrimeOrigin }, { x: 1, t: beta }, "#77a7d5");
+      }
+      if (objectLineToggle.checked) {
+        const worldlinePairs = scenarioSelect.value === "four-events"
+          ? [[0, 1], [2, 3]]
+          : scenarioSelect.value === "same-place" ? [[0, 1]] : [];
+        for (const [startIndex, endIndex] of worldlinePairs) {
+          if (eventGhostToggle.checked) {
+            drawObjectWorldline(map, events[startIndex], events[endIndex], dotsToggle.checked);
+          }
+          drawBoostedWorldline(map, events[startIndex], events[endIndex], v, gammaV);
+        }
+      }
+      for (const event of events) {
+        const eventPrime = { x: event.prime.xPrime, t: event.prime.tPrime };
+        if (eventGhostToggle.checked) {
+          drawEventGhost(map, event.s, eventPrime, `${event.label}₀`);
+        }
+        drawEventPoint(map, eventPrime, "#d45d42", event.label);
+      }
+    }
+
+    function eventAtPointer(event, bounds, map) {
+      return spacetimeAtPixel(
+        event.clientX - bounds.left,
+        event.clientY - bounds.top,
+        bounds.width,
+        bounds.height,
+        map
+      );
+    }
+
+    function snapPointToGrid(point) {
+      return { x: Math.round(point.x), t: Math.round(point.t) };
+    }
+
+    function snapExistingPointsToGrid() {
+      initialEvent.x = Math.round(initialEvent.x);
+      initialEvent.t = Math.round(initialEvent.t);
+      secondPairXOffset = Math.round(initialEvent.x + secondPairXOffset) - initialEvent.x;
+
+      if (!secondEventInS) return;
+      if (scenarioSelect.value === "same-time") {
+        secondEventInS = {
+          x: Math.round(secondEventInS.x),
+          t: initialEvent.t
+        };
+      } else {
+        secondEventInS = {
+          x: initialEvent.x,
+          t: Math.round(secondEventInS.t)
+        };
+      }
+      eventSeparation = scenarioSelect.value === "same-time"
+        ? secondEventInS.x - initialEvent.x
+        : secondEventInS.t - initialEvent.t;
+    }
+
+    function snapVelocityToReference(value) {
+      if (!snapToToggle.checked) return value;
+      const zeroOrU = [0, Number(uSlider.value)];
+      const nearest = zeroOrU.reduce((closest, target) =>
+        Math.abs(target - value) < Math.abs(closest - value) ? target : closest
+      );
+      return Math.abs(nearest - value) <= VELOCITY_SNAP_TOLERANCE ? nearest : value;
+    }
+
+    function updateVelocitySlider(slider, value) {
+      const roundedValue = Math.round(value * 100) / 100;
+      const snappedValue = slider === vSlider
+        ? snapVelocityToReference(roundedValue)
+        : roundedValue;
+      slider.value = String(snappedValue);
+    }
+
+    function updateEventFromSourceDrag(targetId, pointS) {
+      if (targetId === "ghost") {
+        const draggedPoint = snapToToggle.checked ? snapPointToGrid(pointS) : pointS;
+        initialEvent.x = draggedPoint.x;
+        initialEvent.t = draggedPoint.t;
+        if (snapToToggle.checked) eventSeparation = Math.round(eventSeparation);
+        secondEventInS = secondEventForScenario(
+          scenarioSelect.value,
+          initialEvent,
+          eventSeparation
+        );
+      } else if (targetId === "second-ghost") {
+        const draggedEvent = secondEventFromGhostDrag(
+          scenarioSelect.value,
+          pointS,
+          initialEvent
+        );
+        if (snapToToggle.checked) {
+          secondEventInS = snapPointToGrid(draggedEvent.event);
+          eventSeparation = scenarioSelect.value === "same-time"
+            ? secondEventInS.x - initialEvent.x
+            : secondEventInS.t - initialEvent.t;
+        } else {
+          secondEventInS = draggedEvent.event;
+          eventSeparation = draggedEvent.separation;
+        }
+      } else if (targetId === "r-ghost") {
+        const draggedPoint = snapToToggle.checked ? snapPointToGrid(pointS) : pointS;
+        secondPairXOffset = draggedPoint.x - initialEvent.x;
+      } else if (targetId === "s-ghost") {
+        const draggedPoint = snapToToggle.checked ? snapPointToGrid(pointS) : pointS;
+        secondPairXOffset = draggedPoint.x - initialEvent.x;
+        eventSeparation = draggedPoint.t - initialEvent.t;
+        secondEventInS = { x: initialEvent.x, t: draggedPoint.t };
+      }
+      render();
+    }
+
+    canvas.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      activeDragOffset = null;
+      const bounds = canvas.getBoundingClientRect();
+      const map = coordinateMap(bounds.width, bounds.height);
+      const point = eventAtPointer(event, bounds, map);
+      const pointerX = event.clientX - bounds.left;
+      const pointerY = event.clientY - bounds.top;
+      const ghostTarget = closestGhostDragTarget(pointerX, pointerY, map);
+      const v = Number(vSlider.value);
+      const gammaV = lorentzGamma(v);
+      const beta = relativeVelocity(Number(uSlider.value), Number(vSlider.value));
+      const events = currentScenarioEvents(v, gammaV);
+      const eventTarget = closestBoostedEventTarget(events, pointerX, pointerY, map);
+      const tPrimeOrigin = transformedParallelOrigin(initialEvent, "t-prime", v, gammaV);
+      const xPrimeOrigin = transformedParallelOrigin(initialEvent, "x-prime", v, gammaV);
+      const parallelLineTargets = [
+        {
+          id: "s-prime-parallel-t",
+          origin: tPrimeOrigin,
+          distance: distanceToTPrimeAxis({
+            x: point.x - tPrimeOrigin.xPrime,
+            t: point.t - tPrimeOrigin.tPrime
+          }, beta, map)
+        },
+        {
+          id: "s-prime-parallel-x",
+          origin: xPrimeOrigin,
+          distance: distanceToXPrimeAxis({
+            x: point.x - xPrimeOrigin.xPrime,
+            t: point.t - xPrimeOrigin.tPrime
+          }, beta, map)
+        }
+      ];
+      if (eventTarget && eventTarget.distance <= 7) {
+        activeDrag = eventTarget.id;
+      } else {
+        const dragTargets = [];
+        if (ghostTarget) dragTargets.push(ghostTarget);
+        if (eventTarget) dragTargets.push(eventTarget);
+        if (Math.abs(point.t) >= 1) {
+          dragTargets.push({ id: "s-t-axis", distance: distanceToSWorldline(point, v, map) });
+        }
+        if (Math.abs(point.x) >= 1) {
+          dragTargets.push({ id: "s-x-axis", distance: distanceToSSpatialAxis(point, v, map) });
+        }
+        if (axisToggle.checked && Math.abs(point.t) >= 1) {
+          dragTargets.push({ id: "t-prime-axis", distance: distanceToTPrimeAxis(point, beta, map) });
+        }
+        if (axisToggle.checked && Math.abs(point.x) >= 1) {
+          dragTargets.push({ id: "x-prime-axis", distance: distanceToXPrimeAxis(point, beta, map) });
+        }
+        const closestTarget = dragTargets
+          .sort((a, b) => a.distance - b.distance)
+          .find((target) => target.distance <= (target.id.endsWith("-axis") ? 10 : 14));
+        if (closestTarget) {
+          activeDrag = closestTarget.id;
+        } else {
+          const closestParallelLine = parallelLineTargets
+            .sort((a, b) => a.distance - b.distance)[0];
+          if (!sPrimeParallelsToggle.checked || closestParallelLine.distance > 8) return;
+          activeDrag = closestParallelLine.id;
+          activeDragOffset = {
+            x: point.x - closestParallelLine.origin.xPrime,
+            t: point.t - closestParallelLine.origin.tPrime
+          };
+        }
+      }
+
+      canvas.style.cursor = "grabbing";
+      canvas.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+
+    canvas.addEventListener("pointermove", (event) => {
+      const bounds = canvas.getBoundingClientRect();
+      const map = coordinateMap(bounds.width, bounds.height);
+      const point = eventAtPointer(event, bounds, map);
+
+      if (
+        activeDrag === "s-prime-parallel-t" ||
+        activeDrag === "s-prime-parallel-x"
+      ) {
+        const v = Number(vSlider.value);
+        const offset = activeDragOffset ?? { x: 0, t: 0 };
+        const originInS = inverseBoost(
+          point.x - offset.x,
+          point.t - offset.t,
+          v,
+          lorentzGamma(v)
+        );
+        const draggedOriginInS = snapToToggle.checked
+          ? snapPointToGrid(originInS)
+          : originInS;
+        if (activeDrag === "s-prime-parallel-t") {
+          tPrimeParallelOriginOverrideInS = draggedOriginInS;
+        } else {
+          xPrimeParallelOriginOverrideInS = draggedOriginInS;
+        }
+        render();
+      } else if (activeDrag !== null && activeDrag.startsWith("prime-event-")) {
+        const v = Number(vSlider.value);
+        const pointS = inverseBoost(point.x, point.t, v, lorentzGamma(v));
+        const sourceDragTarget = {
+          "prime-event-p": "ghost",
+          "prime-event-q": "second-ghost",
+          "prime-event-r": "r-ghost",
+          "prime-event-s": "s-ghost"
+        }[activeDrag];
+        updateEventFromSourceDrag(sourceDragTarget, pointS);
+      } else if (["ghost", "second-ghost", "r-ghost", "s-ghost"].includes(activeDrag)) {
+        updateEventFromSourceDrag(activeDrag, point);
+      } else if (activeDrag === "s-t-axis") {
+        if (Math.abs(point.t) < 1) return;
+        updateVelocitySlider(vSlider, -point.x / point.t);
+        render();
+      } else if (activeDrag === "s-x-axis") {
+        if (Math.abs(point.x) < 1) return;
+        updateVelocitySlider(vSlider, -point.t / point.x);
+        render();
+      } else if (activeDrag === "t-prime-axis") {
+        if (Math.abs(point.t) < 1) return;
+        const requestedBeta = point.x / point.t;
+        updateVelocitySlider(uSlider, frameVelocityForRelative(requestedBeta, Number(vSlider.value)));
+        render();
+      } else if (activeDrag === "x-prime-axis") {
+        if (Math.abs(point.x) < 1) return;
+        const requestedBeta = point.t / point.x;
+        updateVelocitySlider(uSlider, frameVelocityForRelative(requestedBeta, Number(vSlider.value)));
+        render();
+      } else {
+        const ghostTarget = closestGhostDragTarget(
+          event.clientX - bounds.left,
+          event.clientY - bounds.top,
+          map
+        );
+        const beta = relativeVelocity(Number(uSlider.value), Number(vSlider.value));
+        const v = Number(vSlider.value);
+        const gammaV = lorentzGamma(v);
+        const events = currentScenarioEvents(v, gammaV);
+        const eventTarget = closestBoostedEventTarget(
+          events,
+          event.clientX - bounds.left,
+          event.clientY - bounds.top,
+          map
+        );
+        const tPrimeOrigin = transformedParallelOrigin(initialEvent, "t-prime", v, gammaV);
+        const xPrimeOrigin = transformedParallelOrigin(initialEvent, "x-prime", v, gammaV);
+        const canDragParallelLine = sPrimeParallelsToggle.checked && (
+          Math.min(
+            distanceToTPrimeAxis({
+              x: point.x - tPrimeOrigin.xPrime,
+              t: point.t - tPrimeOrigin.tPrime
+            }, beta, map),
+            distanceToXPrimeAxis({
+              x: point.x - xPrimeOrigin.xPrime,
+              t: point.t - xPrimeOrigin.tPrime
+            }, beta, map)
+          ) <= 8
+        );
+        const canDragSAxis = (
+          (Math.abs(point.t) >= 1 && distanceToSWorldline(point, v, map) <= 10) ||
+          (Math.abs(point.x) >= 1 && distanceToSSpatialAxis(point, v, map) <= 10)
+        );
+        const canDragPrimedAxis = axisToggle.checked && (
+          (Math.abs(point.t) >= 1 && distanceToTPrimeAxis(point, beta, map) <= 10) ||
+          (Math.abs(point.x) >= 1 && distanceToXPrimeAxis(point, beta, map) <= 10)
+        );
+        const canDragGhost = ghostTarget !== null && ghostTarget.distance <= 14;
+        const canDragPrimeEvent = eventTarget !== null && eventTarget.distance <= 14;
+        const canDrag = canDragParallelLine ||
+          canDragPrimeEvent ||
+          canDragGhost ||
+          canDragSAxis ||
+          canDragPrimedAxis;
+        canvas.style.cursor = canDrag ? "grab" : "crosshair";
+      }
+    });
+
+    const stopDragging = () => {
+      activeDrag = null;
+      activeDragOffset = null;
+      canvas.style.cursor = "crosshair";
+    };
+    canvas.addEventListener("pointerup", stopDragging);
+    canvas.addEventListener("pointercancel", stopDragging);
+    canvas.addEventListener("lostpointercapture", stopDragging);
+
+    uSlider.addEventListener("input", render);
+    vSlider.addEventListener("input", () => {
+      updateVelocitySlider(vSlider, Number(vSlider.value));
+      render();
+    });
+    axisToggle.addEventListener("change", render);
+    backgroundToggle.addEventListener("change", render);
+    dotsToggle.addEventListener("change", render);
+    objectLineToggle.addEventListener("change", render);
+    sPrimeParallelsToggle.addEventListener("change", render);
+    eventGhostToggle.addEventListener("change", render);
+    snapToToggle.addEventListener("change", () => {
+      if (snapToToggle.checked) {
+        snapExistingPointsToGrid();
+        updateVelocitySlider(vSlider, Number(vSlider.value));
+      }
+      render();
+    });
+    scenarioSelect.addEventListener("change", () => {
+      secondEventInS = secondEventForScenario(
+        scenarioSelect.value,
+        initialEvent,
+        DEFAULT_EVENT_SEPARATION
+      );
+      eventSeparation = DEFAULT_EVENT_SEPARATION;
+      secondPairXOffset = SECOND_PAIR_X_OFFSET;
+      render();
+    });
+    resetButton.addEventListener("click", () => {
+      uSlider.value = String(INITIAL_U);
+      vSlider.value = String(INITIAL_V);
+      initialEvent.x = 1;
+      initialEvent.t = 5;
+      tPrimeParallelOriginOverrideInS = null;
+      xPrimeParallelOriginOverrideInS = null;
+      scenarioSelect.value = "one";
+      secondEventInS = null;
+      eventSeparation = DEFAULT_EVENT_SEPARATION;
+      secondPairXOffset = SECOND_PAIR_X_OFFSET;
+      axisToggle.checked = true;
+      backgroundToggle.checked = true;
+      dotsToggle.checked = true;
+      objectLineToggle.checked = true;
+      sPrimeParallelsToggle.checked = false;
+      snapToToggle.checked = false;
+      eventGhostToggle.checked = true;
+      render();
+    });
+
+    const resizeObserver = new ResizeObserver(render);
+    resizeObserver.observe(canvas);
+    render();
+  </script>
+</body>
+</html>
